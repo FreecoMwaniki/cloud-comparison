@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IaaS vs PaaS vs SaaS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --iaas: #FF4D00;
+    --paas: #00C2FF;
+    --saas: #00E87A;
+    --bg: #0A0A0A;
+    --card-bg: #111111;
+    --text: #F0EDE6;
+    --muted: #666;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, var(--iaas) 0%, var(--paas) 50%, var(--saas) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  /* Cards grid */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2px;
+    background: #1a1a1a;
+    border: 2px solid #1a1a1a;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.7s ease both;
+    transition: background 0.3s ease;
+  }
+
+  .card:hover { background: #161616; }
+
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+
+  /* Accent bar top */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .card.iaas::before { background: var(--iaas); }
+  .card.paas::before { background: var(--paas); }
+  .card.saas::before { background: var(--saas); }
+
+  /* Glow blob */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    opacity: 0.06;
+    filter: blur(40px);
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .card:hover::after { opacity: 0.12; }
+  .card.iaas::after { background: var(--iaas); }
+  .card.paas::after { background: var(--paas); }
+  .card.saas::after { background: var(--saas); }
+
+  .badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+  .iaas .badge { background: rgba(255,77,0,0.15); color: var(--iaas); }
+  .paas .badge { background: rgba(0,194,255,0.15); color: var(--paas); }
+  .saas .badge { background: rgba(0,232,122,0.15); color: var(--saas); }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.03em;
+    margin-bottom: 4px;
+    line-height: 1;
+  }
+  .iaas .card-title { color: var(--iaas); }
+  .paas .card-title { color: var(--paas); }
+  .saas .card-title { color: var(--saas); }
+
+  .card-full-name {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    margin-bottom: 24px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .divider {
+    height: 1px;
+    background: #222;
+    margin-bottom: 24px;
+  }
+
+  .card p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #aaa;
+    font-weight: 300;
+  }
+
+  /* Responsibility matrix */
+  .matrix-section {
+    animation: fadeUp 0.7s ease 0.5s both;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1e1e1e;
+  }
+
+  .matrix {
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #1e1e1e;
+  }
+
+  .matrix-header {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr;
+    padding: 14px 24px;
+    background: #111;
+    border-bottom: 1px solid #1e1e1e;
+    gap: 8px;
+  }
+
+  .matrix-header span {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+  .matrix-header span:first-child { text-align: left; }
+
+  .matrix-row {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr;
+    padding: 13px 24px;
+    border-bottom: 1px solid #161616;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+  .matrix-row:last-child { border-bottom: none; }
+  .matrix-row:hover { background: #141414; }
+
+  .row-label {
+    font-size: 13px;
+    color: #888;
+    font-weight: 400;
+  }
+
+  .cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  .managed {
+    background: rgba(255,255,255,0.06);
+    color: #555;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .user-iaas { background: rgba(255,77,0,0.2); color: var(--iaas); font-weight: 700; }
+  .user-paas { background: rgba(0,194,255,0.2); color: var(--paas); font-weight: 700; }
+  .user-saas { background: rgba(0,232,122,0.2); color: var(--saas); font-weight: 700; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 24px;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .legend-dot.provider { background: #333; }
+  .legend-dot.user { background: #555; border: 1px solid #888; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .matrix-header, .matrix-row {
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    }
+    .card { padding: 28px 20px; }
+    .matrix-header, .matrix-row { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="eyebrow">Cloud Service Models</div>
+    <h1>IaaS<br>PaaS<br>SaaS</h1>
+    <p class="subtitle">Key differences between the three cloud computing service models</p>
+  </div>
+
+  <div class="cards">
+    <div class="card iaas">
+      <span class="badge">IaaS</span>
+      <div class="card-title">IaaS</div>
+      <div class="card-full-name">Infrastructure as a Service</div>
+      <div class="divider"></div>
+      <p>Provides virtualized computing resources over the internet — virtual machines, storage, and networks. Businesses manage the operating systems, applications, and data, while the cloud provider handles physical hardware, networking, and virtualization.</p>
+    </div>
+
+    <div class="card paas">
+      <span class="badge">PaaS</span>
+      <div class="card-title">PaaS</div>
+      <div class="card-full-name">Platform as a Service</div>
+      <div class="divider"></div>
+      <p>Offers a complete platform including infrastructure, operating system, and development tools needed to build, test, and deploy applications. The provider manages infrastructure and runtime; users focus solely on writing and deploying code.</p>
+    </div>
+
+    <div class="card saas">
+      <span class="badge">SaaS</span>
+      <div class="card-title">SaaS</div>
+      <div class="card-full-name">Software as a Service</div>
+      <div class="divider"></div>
+      <p>Delivers fully functional, ready-to-use applications over the internet. The provider manages everything from infrastructure to application updates — users simply access the software through a web browser with no setup required.</p>
+    </div>
+  </div>
+
+  <div class="matrix-section">
+    <div class="section-label">Who manages what</div>
+    <div class="matrix">
+      <div class="matrix-header">
+        <span>Layer</span>
+        <span style="color:#FF4D00">IaaS</span>
+        <span style="color:#00C2FF">PaaS</span>
+        <span style="color:#00E87A">SaaS</span>
+      </div>
+
+      <div class="matrix-row">
+        <span class="row-label">Physical Hardware</span>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+      </div>
+      <div class="matrix-row">
+        <span class="row-label">Networking & Virtualization</span>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+      </div>
+      <div class="matrix-row">
+        <span class="row-label">Operating System</span>
+        <div class="cell"><div class="dot user-iaas">YOU</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+      </div>
+      <div class="matrix-row">
+        <span class="row-label">Runtime & Middleware</span>
+        <div class="cell"><div class="dot user-iaas">YOU</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+      </div>
+      <div class="matrix-row">
+        <span class="row-label">Applications & Code</span>
+        <div class="cell"><div class="dot user-iaas">YOU</div></div>
+        <div class="cell"><div class="dot user-paas">YOU</div></div>
+        <div class="cell"><div class="dot managed">PROV</div></div>
+      </div>
+      <div class="matrix-row">
+        <span class="row-label">Data & Configuration</span>
+        <div class="cell"><div class="dot user-iaas">YOU</div></div>
+        <div class="cell"><div class="dot user-paas">YOU</div></div>
+        <div class="cell"><div class="dot user-saas">YOU</div></div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot provider"></div>Provider manages</div>
+      <div class="legend-item"><div class="legend-dot user"></div>You manage</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
